@@ -1,0 +1,72 @@
+3b.
+import numpy as np
+import pandas as pd
+from sklearn.model_selection import train_test_split
+from sklearn.naive_bayes import GaussianNB
+from sklearn.metrics import accuracy_score, confusion_matrix, classification_report
+
+# Step 1: Read dataset
+df = pd.read_excel('breast_cancer.xlsx')
+df = df.iloc[:, :-1]
+
+print("First 5 rows of the dataset:")
+print(df.head())
+
+# Separate features and target
+X = df.iloc[:, 2:].to_numpy(dtype=float)
+Y = df['diagnosis'].to_numpy()
+
+# Step 2: Split dataset
+x_train, x_test, y_train, y_test = train_test_split(
+    X, Y, test_size=0.2, random_state=500
+)
+
+# Step 3: Baseline Model
+baseline_pred = np.array(["B"] * len(y_train))
+
+print("\n--- Baseline Model ---")
+print("Baseline Accuracy:")
+print(accuracy_score(y_train, baseline_pred))
+
+print("\nBaseline Confusion Matrix:")
+print(confusion_matrix(y_train, baseline_pred))
+
+print("\nBaseline Classification Report:")
+print(classification_report(y_train, baseline_pred))
+
+# Step 4: Naive Bayes Model
+nb_model = GaussianNB()
+nb_model.fit(x_train, y_train)
+
+train_pred = nb_model.predict(x_train)
+test_pred = nb_model.predict(x_test)
+
+print("\n--- Naive Bayes Model ---")
+print("Training Accuracy:")
+print(nb_model.score(x_train, y_train))
+
+print("\nTesting Accuracy:")
+print(nb_model.score(x_test, y_test))
+
+print("\nTraining Confusion Matrix:")
+print(confusion_matrix(y_train, train_pred))
+
+print("\nTesting Confusion Matrix:")
+print(confusion_matrix(y_test, test_pred))
+
+print("\nTraining Classification Report:")
+print(classification_report(y_train, train_pred))
+
+print("\nTesting Classification Report:")
+print(classification_report(y_test, test_pred))
+
+# Step 5: Probability Threshold = 0.25
+pred = nb_model.predict_proba(x_train)[:, 1] > 0.25
+test_pred_threshold = nb_model.predict_proba(x_test)[:, 1] > 0.25
+
+print("\n--- Confusion Matrix with Probability Threshold = 0.25 ---")
+print("\nTraining Confusion Matrix:")
+print(confusion_matrix(y_train == 'M', pred))
+
+print("\nTesting Confusion Matrix:")
+print(confusion_matrix(y_test == 'M', test_pred_threshold))

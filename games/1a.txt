@@ -1,0 +1,39 @@
+1a.
+import numpy as np
+import pandas as pd
+import matplotlib.pyplot as plt
+
+# Read dataset
+data = pd.read_csv('headbrain.csv').dropna()
+
+# Input and output
+X = data['Head Size(cm^3)'].values
+Y = data['Brain Weight(grams)'].values
+
+# Calculate coefficients
+mean_x, mean_y = np.mean(X), np.mean(Y)
+
+b1 = np.sum((X - mean_x) * (Y - mean_y)) / np.sum((X - mean_x)**2)
+b0 = mean_y - b1 * mean_x
+
+print("Coefficients")
+print(b1, b0)
+
+# Regression line
+x = np.linspace(min(X)-100, max(X)+100, 1000)
+y = b0 + b1*x
+
+# Plot graph
+plt.plot(x, y, color='#58b970', label='Regression Line')
+plt.scatter(X, Y, c='#ef5423', label='Scatter Plot')
+plt.xlabel('Head Size in cm3')
+plt.ylabel('Brain Weight in grams')
+plt.legend()
+plt.show()
+
+# Calculate R2 Score
+Y_pred = b0 + b1*X
+r2 = 1 - np.sum((Y-Y_pred)**2) / np.sum((Y-mean_y)**2)
+
+print("R2 Score")
+print(r2)

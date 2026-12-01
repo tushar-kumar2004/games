@@ -1,0 +1,33 @@
+4a.
+import pandas as pd
+import matplotlib.pyplot as plt
+from sklearn.cluster import KMeans
+
+# Step 1: Load dataset
+df = pd.read_excel('ch1ex1.xlsx')
+points = df.values
+
+# Step 2: Apply K-Means
+k = 3
+model = KMeans(n_clusters=k, random_state=42, n_init=10)
+model.fit(points)
+
+labels = model.predict(points)
+
+# Step 3: Separate X and Y coordinates
+xs = points[:, 0]
+ys = points[:, 1]
+
+# Step 4: First scatter plot
+plt.scatter(xs, ys, c=labels)
+plt.show()
+
+# Step 5: Get centroid coordinates
+centroids = model.cluster_centers_
+centroids_x = centroids[:, 0]
+centroids_y = centroids[:, 1]
+
+# Step 6: Plot clusters with centroids
+plt.scatter(xs, ys, c=labels)
+plt.scatter(centroids_x, centroids_y, marker='X', s=200)
+plt.show()

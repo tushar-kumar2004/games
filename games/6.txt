@@ -1,0 +1,67 @@
+6.
+import numpy as np
+import pandas as pd
+import matplotlib.pyplot as plt
+from tensorflow.keras.models import Sequential
+from tensorflow.keras.layers import Dense
+from sklearn.model_selection import train_test_split
+
+# 1. Load dataset
+df = pd.read_excel('pima-indians-diabetes.xlsx')
+X = df.iloc[:, :8]
+y = df.iloc[:, 8]
+
+# 2. Split dataset
+X_train, X_test, y_train, y_test = train_test_split(
+    X, y, test_size=0.33, random_state=0
+)
+
+# 3. Define neural network
+model = Sequential()
+model.add(Dense(8, activation='relu', input_shape=(8,)))
+model.add(Dense(1, activation='sigmoid'))
+
+# 4. Compile model
+model.compile(
+    loss='binary_crossentropy',
+    optimizer='adam',
+    metrics=['accuracy']
+)
+
+# 5. Train model
+history = model.fit(
+    X_train, y_train,
+    epochs=20,
+    batch_size=100,
+    validation_data=(X_test, y_test),
+    verbose=1
+)
+
+# 6. Evaluate model
+loss, accuracy = model.evaluate(X_test, y_test)
+print("\nTesting Accuracy: %.2f%%" % (accuracy * 100))
+
+# 7. Predict 10 samples
+predictions = model.predict(X_test[:10])
+
+print("\nPredictions for 10 samples:")
+for i in range(10):
+    print("Sample", i+1, ":", predictions[i][0])
+
+# Graph 1: Training and Testing Loss
+plt.plot(history.history['loss'], 'r--')
+plt.plot(history.history['val_loss'], 'b-')
+plt.legend(['Training Loss', 'Testing Loss'])
+plt.xlabel('Epoch')
+plt.ylabel('Loss')
+plt.title('Training and Testing Loss')
+plt.show()
+
+# Graph 2: Training and Testing Accuracy
+plt.plot(history.history['accuracy'], 'r--')
+plt.plot(history.history['val_accuracy'], 'b-')
+plt.legend(['Training Accuracy', 'Testing Accuracy'])
+plt.xlabel('Epoch')
+plt.ylabel('Accuracy')
+plt.title('Training and Testing Accuracy')
+plt.show()

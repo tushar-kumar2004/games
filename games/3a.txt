@@ -1,0 +1,53 @@
+3a.
+import numpy as np
+import pandas as pd
+from sklearn.model_selection import train_test_split
+from sklearn.tree import DecisionTreeClassifier
+from sklearn.metrics import accuracy_score, confusion_matrix, classification_report
+
+# Step 1: Load dataset
+df = pd.read_excel('breast_cancer.xlsx')
+
+# Remove last column
+df = df.iloc[:, :-1]
+
+# Display first 5 rows
+print("First 5 rows of the dataset:")
+print(df.head())
+
+# Step 2: Separate features and target
+X = df.iloc[:, 2:].to_numpy(dtype=float)
+Y = df['diagnosis'].to_numpy()
+
+# Step 3: Split dataset
+x_train, x_test, y_train, y_test = train_test_split(
+    X, Y, test_size=0.2, random_state=42
+)
+
+# Step 4: Create and train Decision Tree
+dt_classifier = DecisionTreeClassifier()
+dt_classifier.fit(x_train, y_train)
+
+# Step 5: Predict training and testing data
+train_pred = dt_classifier.predict(x_train)
+test_pred = dt_classifier.predict(x_test)
+
+# Step 6: Training Accuracy
+print("\nTraining Accuracy Score:")
+print(accuracy_score(y_train, train_pred))
+
+# Testing Accuracy
+print("\nTesting Accuracy Score:")
+print(accuracy_score(y_test, test_pred))
+
+# Step 7: Training Confusion Matrix
+print("\nTraining Confusion Matrix:")
+print(confusion_matrix(y_train, train_pred))
+
+# Testing Confusion Matrix
+print("\nTesting Confusion Matrix:")
+print(confusion_matrix(y_test, test_pred))
+
+# Step 8: Classification Report
+print("\nClassification Report:")
+print(classification_report(y_test, test_pred))

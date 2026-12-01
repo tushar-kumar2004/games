@@ -1,0 +1,64 @@
+2a.
+import numpy as np
+import pandas as pd
+import matplotlib.pyplot as plt
+
+data = pd.read_excel('student.xlsx')
+print(data.shape)
+print(data.head())
+
+math = data['Math'].values
+read = data['Reading'].values
+write = data['Writing'].values
+
+# 3D Scatter Plot
+fig = plt.figure()
+ax = fig.add_subplot(111, projection='3d')
+ax.scatter(math, read, write, label='Students')
+ax.set_xlabel('Math')
+ax.set_ylabel('Reading')
+ax.set_zlabel('Writing')
+ax.legend()
+plt.show()
+
+# Prepare input and output
+m = len(write)
+X = np.array([np.ones(m), math, read]).T
+Y = write
+
+# Initialize coefficients
+B = np.array([0.0, 0.0, 0.0])
+alpha = 0.0001
+
+# Cost Function
+def cost_function(X, Y, B):
+    return np.sum((X.dot(B) - Y)**2) / (2 * len(Y))
+
+# Gradient Descent
+def gradient_descent(X, Y, B, alpha, iterations):
+    m = len(Y)
+    cost_history = []
+
+    for i in range(iterations):
+        loss = X.dot(B) - Y
+        gradient = X.T.dot(loss) / m
+        B = B - alpha * gradient
+        cost_history.append(cost_function(X, Y, B))
+
+    return B, cost_history
+
+# Train the model
+newB, cost_history = gradient_descent(X, Y, B, alpha, 100000)
+
+print("New Coefficients:", newB)
+print("Final Cost:", cost_history[-1])
+
+# Prediction
+Y_pred = X.dot(newB)
+
+# R2 Score
+ss_tot = np.sum((Y - np.mean(Y))**2)
+ss_res = np.sum((Y - Y_pred)**2)
+r2 = 1 - (ss_res / ss_tot)
+
+print("R2 Score:", r2)

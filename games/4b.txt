@@ -1,0 +1,38 @@
+4b.
+import pandas as pd
+import matplotlib.pyplot as plt
+from scipy.cluster.hierarchy import linkage, dendrogram, fcluster
+
+# Step 1: Load dataset
+seeds_df = pd.read_excel('seeds-less-rows.xlsx')
+
+# Separate seed varieties
+varieties = list(seeds_df.pop('grain_variety'))
+
+# Extract measurements
+samples = seeds_df.values
+
+# Step 2: Hierarchical Clustering
+mergings = linkage(samples, method='complete')
+
+# Step 3: Plot Dendrogram
+dendrogram(
+    mergings,
+    labels=varieties,
+    leaf_rotation=90,
+    leaf_font_size=8
+)
+plt.show()
+
+# Step 4: Extract cluster labels
+labels = fcluster(mergings, 6, criterion='distance')
+
+# Step 5: Create cluster table
+df = pd.DataFrame({
+    'labels': labels,
+    'varieties': varieties
+})
+
+# Display cross-tabulation
+ct = pd.crosstab(df['labels'], df['varieties'])
+print(ct)
